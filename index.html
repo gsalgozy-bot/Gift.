@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>هديتك 🎀</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font-family:"Segoe UI",Tahoma,sans-serif}
+  body{display:flex;align-items:center;justify-content:center;
+       background:radial-gradient(circle at 50% 45%,#fffafc 0%,#ffe1ec 55%,#f9c6da 100%)}
+  #stage{position:relative;z-index:1;width:min(100vw,100vh);height:min(100vw,100vh);overflow:visible;
+       opacity:0;visibility:hidden;scale:.6;transition:opacity .8s,scale .8s cubic-bezier(.3,1.6,.5,1),visibility .8s}
+  .ready #stage{opacity:1;visibility:visible;scale:1}
+  #hint,#again{position:fixed;z-index:3;bottom:4%;left:50%;transform:translateX(-50%);white-space:nowrap;
+       background:#fff;color:#b8476f;font:600 18px "Segoe UI",Tahoma,sans-serif;padding:12px 30px;
+       border:0;border-radius:40px;box-shadow:0 8px 24px rgba(184,71,111,.22)}
+  #again{display:none;cursor:pointer}
+  body:not(.ready) #hint{visibility:hidden}
+
+  #timer{position:fixed;z-index:3;top:42%;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+  #timer div{background:#fff;border-radius:18px;width:68px;padding:10px 0;text-align:center;
+       color:#c2517a;font-size:13px;box-shadow:0 8px 20px rgba(184,71,111,.18)}
+  #timer b{display:block;font-size:28px}
+
+  #letter{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+       opacity:0;visibility:hidden;transition:.8s}
+  #letter.show{opacity:1;visibility:visible}
+  #letter > div{background:#fffafc;border:3px solid #f7a8c4;border-radius:28px;padding:24px;
+       width:min(82vw,380px);max-height:80vh;overflow:auto;text-align:center;line-height:1.9;
+       color:#8a3d5c;box-shadow:0 20px 50px rgba(184,71,111,.3)}
+  #letter h2{margin:0;color:#c2517a;font-size:22px}
+  #letter button{border:0;border-radius:30px;padding:10px 24px;background:#f48fb1;color:#fff;
+       font:600 16px Tahoma;cursor:pointer}
+
+  #box{cursor:pointer;transform-origin:200px 350px;filter:drop-shadow(0 12px 14px rgba(180,80,120,.25))}
+  .shake #box{animation:shake 1.4s ease-in-out}
+  @keyframes shake{20%,60%{transform:rotate(-6deg)}40%,80%{transform:rotate(6deg)}90%{transform:scale(1.06,.94)}}
+  #bow{transform-origin:200px 205px;transition:transform .9s ease-in,opacity .9s}
+  .untie #bow{transform:translateY(-90px) scale(1.5) rotate(25deg);opacity:0}
+  #lid{transform-origin:80px 232px;transition:transform 1s ease,opacity .6s .5s}
+  .lid #lid{transform:translate(-60px,-80px) rotate(-40deg);opacity:0;pointer-events:none}
+  #cat{transform:translateY(180px);transition:transform 2.4s ease-in-out}
+  .peek #cat{transform:translateY(72px)}
+  .out #cat{transform:translateY(0);transition:transform .8s cubic-bezier(.3,1.6,.5,1)}
+  #paws{opacity:0;transform:translateY(20px);transition:transform .8s .5s,opacity .5s .5s;pointer-events:none}
+  .peek #paws,.out #paws{opacity:1;transform:none;pointer-events:auto}
+  #tail{transform-origin:260px 230px;animation:wag 1.4s ease-in-out infinite alternate}
+  @keyframes wag{to{transform:rotate(14deg)}}
+  .eye{transform-box:fill-box;transform-origin:center;animation:blink 3.5s infinite}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+  #wash{display:none;pointer-events:none}
+  .washing #wash{display:inline}
+  .washing #rightPaw{display:none}
+  .closed .eye{visibility:hidden}
+  #happy{opacity:0}
+  .closed #happy{opacity:1}
+
+  #decor{position:fixed;inset:0;pointer-events:none}
+  .item{position:absolute;scale:0;transition:scale .8s cubic-bezier(.3,1.8,.5,1)}
+  .out .item{scale:1}
+  .item svg{display:block;width:100%;overflow:visible;animation:float 3s ease-in-out infinite alternate}
+  @keyframes float{from{transform:translateY(-8px) rotate(-6deg)}to{transform:translateY(8px) rotate(6deg)}}
+  .flag{position:absolute;width:6vw;height:8vmin;clip-path:polygon(0 0,100% 0,50% 100%);
+       translate:0 -100px;transition:translate .7s cubic-bezier(.3,1.5,.5,1)}
+  .out .flag{translate:0 0}
+  .confetti{position:fixed;z-index:2;top:-20px;width:9px;height:9px;border-radius:50%;animation:fall linear forwards;pointer-events:none}
+  @keyframes fall{to{transform:translateY(110vh)}}
+</style>
+</head>
+<body>
+
+<div id="decor"></div>
+<div id="timer">
+  <div><b id="days">0</b>يوم</div>
+  <div><b id="hours">0</b>ساعة</div>
+  <div><b id="mins">0</b>دقيقة</div>
+  <div><b id="secs">0</b>ثانية</div>
+</div>
+
+<div id="letter">
+  <div>
+    <h2>مبروك خلصتي القدرات! 🎀</h2>
+    <p>توتي</p>
+    <p>الحمدلله انك خلصتي هاليوم واتمنى قلبك مرتاح حبيت اهديك شي لطيف يذكرك قد ايش احبك واغليك وفخوره فيك. فخوره بتعبك واجتهادك.</p>
+    <p>و اتمنى اشوفك تحققين الي تتمنينه و تفرحين بنفسك. احبك وتستاهلين كل الاشياء الحلوه بالدنيا 🤍</p>
+    <button id="openGift">افتحي هديتك 🎁</button>
+  </div>
+</div>
+
+<svg id="stage" viewBox="0 0 400 400">
+  <defs><clipPath id="above"><rect x="0" y="-50" width="400" height="282"/></clipPath></defs>
+  <g id="box">
+    <rect x="90" y="225" width="220" height="25" fill="#d9809f"/>
+    <g clip-path="url(#above)">
+      <g id="cat">
+        <path id="tail" d="M255 232q60 0 48-75" fill="none" stroke="#8f929b" stroke-width="20" stroke-linecap="round"/>
+        <ellipse cx="200" cy="240" rx="58" ry="55" fill="#a6a9b2"/>
+        <ellipse cx="200" cy="228" rx="30" ry="32" fill="#f3f1f4"/>
+        <g id="head">
+          <path d="M140 125q-12-65 5-62t45 30z M260 125q12-65-5-62t-45 30z" fill="#a6a9b2"/>
+          <path d="M147 107q-6-38 2-34t25 20z M253 107q6-38-2-34t-25 20z" fill="#ffb7c9"/>
+          <ellipse cx="200" cy="145" rx="76" ry="65" fill="#a6a9b2"/>
+          <path d="M200 83v27 M183 85l4 20 M217 85l-4 20 M128 140l20 4 M130 157l18 0 M272 140l-20 4 M270 157l-18 0" stroke="#45464d" stroke-width="7" stroke-linecap="round"/>
+          <ellipse cx="200" cy="172" rx="35" ry="24" fill="#f3f1f4"/>
+          <g class="eye"><ellipse cx="170" cy="145" rx="17" ry="19" fill="#2a2530"/><circle cx="176" cy="137" r="7" fill="#fff"/><circle cx="164" cy="153" r="3" fill="#fff"/></g>
+          <g class="eye"><ellipse cx="230" cy="145" rx="17" ry="19" fill="#2a2530"/><circle cx="236" cy="137" r="7" fill="#fff"/><circle cx="224" cy="153" r="3" fill="#fff"/></g>
+          <path id="happy" d="M154 148q16-18 32 0 M214 148q16-18 32 0" fill="none" stroke="#2a2530" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="143" cy="173" rx="13" ry="8" fill="#ff9fb8" opacity=".7"/>
+          <ellipse cx="257" cy="173" rx="13" ry="8" fill="#ff9fb8" opacity=".7"/>
+          <path d="M194 163q6-4 12 0l-6 7z" fill="#f2789b"/>
+          <path d="M200 170q-2 12-13 7 M200 170q2 12 13 7" fill="none" stroke="#45464d" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M150 167l-40-6 M150 178l-38 7 M250 167l40-6 M250 178l38 7" stroke="#6b6d75" stroke-width="1.5"/>
+        </g>
+      </g>
+    </g>
+    <rect x="90" y="230" width="220" height="120" fill="#f6a9c1"/>
+    <rect x="186" y="230" width="28" height="120" fill="#fff"/>
+    <g id="stickers"></g>
+    <g id="paws" fill="#f3f1f4" stroke="#8f929b" stroke-width="2">
+      <ellipse cx="160" cy="233" rx="21" ry="14"/>
+      <path d="M153 238v7 M167 238v7"/>
+      <g id="rightPaw"><ellipse cx="240" cy="233" rx="21" ry="14"/><path d="M233 238v7 M247 238v7"/></g>
+    </g>
+    <g id="lid">
+      <rect x="80" y="205" width="240" height="30" rx="6" fill="#ffc2d4"/>
+      <rect x="186" y="205" width="28" height="30" fill="#fff"/>
+      <g id="bow" fill="#fff" stroke="#f08cac" stroke-width="3">
+        <path d="M200 203C150 150 125 195 160 205z"/><path d="M200 203C250 150 275 195 240 205z"/>
+        <circle cx="200" cy="202" r="12"/>
+      </g>
+    </g>
+    <g id="wash" clip-path="url(#above)">
+      <path id="armEdge" fill="none" stroke="#8f929b" stroke-width="29" stroke-linecap="round"/>
+      <path id="arm" fill="none" stroke="#a6a9b2" stroke-width="25" stroke-linecap="round"/>
+      <g id="hand">
+        <ellipse rx="17" ry="19" fill="#f3f1f4" stroke="#8f929b" stroke-width="2"/>
+        <path d="M-7 -17v8 M2 -19v8 M10 -15v7" stroke="#8f929b" stroke-width="2" stroke-linecap="round"/>
+        <g id="pads" fill="#ffb7c9">
+          <ellipse cy="6" rx="8" ry="6"/>
+          <circle cx="-9" cy="-5" r="3.5"/><circle cy="-9" r="3.5"/><circle cx="9" cy="-5" r="3.5"/>
+        </g>
+      </g>
+      <ellipse id="tongue" cx="203" cy="182" rx="6" ry="0" fill="#ff7fa0"/>
+    </g>
+  </g>
+</svg>
+
+<div id="hint">اضغطي على الهدية 🎀</div>
+<button id="again">مرة ثانية</button>
+
+<script>
+// true = تجربة بدون عداد ، false = النسخة اللي ترسلينها
+const PREVIEW = false;
+// ٦ يناير ٢٠٢٧ (رقم 0 يعني يناير)
+const openDate = PREVIEW ? new Date(0) : new Date(2027, 0, 6);
+
+const body = document.body;
+const $ = id => document.getElementById(id);
+const hint = $('hint');
+let audio, clock, step = 'closed';
+
+// ===== العداد ثم الرسالة =====
+function updateTimer() {
+  const left = Math.max(0, Math.ceil((openDate - Date.now()) / 1000));
+  $('days').textContent = Math.floor(left / 86400);
+  $('hours').textContent = Math.floor(left / 3600) % 24;
+  $('mins').textContent = Math.floor(left / 60) % 60;
+  $('secs').textContent = left % 60;
+  if (left === 0) {
+    clearInterval(clock);
+    $('timer').style.display = 'none';
+    $('letter').classList.add('show');
+  }
+}
+clock = setInterval(updateTimer, 500);
+updateTimer();
+
+$('openGift').onclick = () => {
+  $('letter').classList.remove('show');
+  body.classList.add('ready');
+};
+
+// ===== الأشكال =====
+const shapes = {
+  balloon: c => `<ellipse cx="20" cy="22" rx="17" ry="21" fill="${c}"/><ellipse cx="13" cy="13" rx="4" ry="7" fill="#fff" opacity=".6"/><path d="M20 43l-4 6h8z" fill="${c}"/><path d="M20 49q-9 14 0 26" fill="none" stroke="#c98aa0"/>`,
+  heart: c => `<path d="M20 36C-8 17 6-4 20 10C34-4 48 17 20 36z" fill="${c}"/>`,
+  flower: c => [0,72,144,216,288].map(a => `<ellipse cx="20" cy="9" rx="8" ry="10" fill="${c}" transform="rotate(${a} 20 20)"/>`).join('') + '<circle cx="20" cy="20" r="6" fill="#ffd66b"/>',
+  star: c => `<path d="M20 2q3 15 18 18q-15 3-18 18q-3-15-18-18q15-3 18-18z" fill="${c}"/>`,
+  strawberry: c => `<path d="M20 38C2 27 2 9 20 11C38 9 38 27 20 38z" fill="${c}"/><path d="M9 10l11 3 11-3-7 8-4-4-4 4z M19 4h3v9h-3z" fill="#7fbf7f"/><path d="M13 20v2 M20 24v2 M27 20v2 M17 30v2 M24 30v2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`
+};
+
+// ===== استكرات الصندوق: [النوع، x، y، الميلان، اللون] =====
+$('stickers').innerHTML = [
+  ['strawberry',102,258,-12,'#f0607f'], ['heart',142,296,12,'#ff7fa8'], ['flower',100,304,0,'#d9c2f0'],
+  ['flower',260,258,10,'#f7a8c4'], ['heart',224,298,-10,'#ff7fa8'], ['star',262,306,8,'#f2c46d']
+].map(([type, x, y, turn, color]) =>
+  `<g transform="translate(${x} ${y}) rotate(${turn} 20 20)">
+     <circle cx="20" cy="20" r="21" fill="#fff" stroke="#f08cac" stroke-width="1.5"/>
+     <g transform="translate(4 4) scale(.8)">${shapes[type](color)}</g>
+   </g>`).join('');
+
+// ===== زينة الشاشة =====
+[['balloon',4,18,9,'#f7a8c4'],['balloon',15,30,7,'#d9c2f0'],['balloon',85,17,8,'#ffd1b8'],['balloon',75,31,6,'#f48fb1'],
+ ['balloon',5,62,7,'#bfe3f5'],['balloon',87,60,9,'#d9c2f0'],
+ ['heart',25,17,5,'#ff8fb1'],['heart',70,15,4,'#f7a8c4'],['heart',18,75,4,'#f48fb1'],['heart',79,80,6,'#ff8fb1'],
+ ['flower',8,85,8,'#fff'],['flower',24,88,5,'#f7a8c4'],['flower',70,89,5,'#d9c2f0'],['flower',90,85,7,'#fff'],['flower',18,52,4,'#fff'],
+ ['star',36,13,3,'#f2c46d'],['star',60,21,4,'#f2c46d'],['star',80,50,4,'#fff'],['star',14,45,3,'#f2c46d'],['star',92,42,3,'#f2c46d']
+].forEach(([type, x, y, size, color], i) => {
+  const d = document.createElement('div');
+  d.className = 'item';
+  d.style.cssText = `left:${x}%;top:${y}%;width:${size}vmin;transition-delay:${i * 0.07}s`;
+  const view = type === 'balloon' ? '0 0 40 76' : '0 0 40 40';
+  d.innerHTML = `<svg viewBox="${view}" style="animation-delay:-${i * 0.4}s">${shapes[type](color)}</svg>`;
+  $('decor').appendChild(d);
+});
+
+for (let i = 0; i < 14; i++) {
+  const f = document.createElement('div');
+  f.className = 'flag';
+  f.style.cssText = `left:${i * 7.2}vw;top:${Math.sin(i / 13 * Math.PI) * 5}vh;transition-delay:${i * 0.05}s;background:${['#f48fb1','#fff','#d9c2f0'][i % 3]}`;
+  $('decor').appendChild(f);
+}
+
+function meow() {
+  const t = audio.currentTime;
+  const osc = audio.createOscillator(), filter = audio.createBiquadFilter(), gain = audio.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(650, t);
+  osc.frequency.linearRampToValueAtTime(950, t + 0.2);
+  osc.frequency.linearRampToValueAtTime(560, t + 0.8);
+  filter.type = 'bandpass';
+  filter.Q.value = 3;
+  filter.frequency.setValueAtTime(1100, t);
+  filter.frequency.linearRampToValueAtTime(2400, t + 0.25);
+  filter.frequency.linearRampToValueAtTime(900, t + 0.8);
+  gain.gain.setValueAtTime(0.001, t);
+  gain.gain.exponentialRampToValueAtTime(0.7, t + 0.1);
+  gain.gain.exponentialRampToValueAtTime(0.001, t + 0.85);
+  osc.connect(filter).connect(gain).connect(audio.destination);
+  osc.start(t);
+  osc.stop(t + 0.9);
+}
+
+function confetti() {
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('i');
+    c.className = 'confetti';
+    c.style.left = Math.random() * 100 + 'vw';
+    c.style.background = ['#f48fb1','#d9c2f0','#f2c46d','#fff'][i % 4];
+    c.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+    c.style.animationDelay = Math.random() + 's';
+    c.onanimationend = () => c.remove();
+    body.appendChild(c);
+  }
+}
+
+// ===== البسة تنظف نفسها =====
+function startWash() {
+  const head = $('head');
+  let x = 240, y = 233, angle = 0, tilt = 0, drop = 0, start;
+  function frame(now) {
+    start = start ?? now;
+    const t = ((now - start) / 1000) % 10;
+    let tx = 240, ty = 236, ta = 0, tTilt = 0, tDrop = 0;
+    let tongue = 0, closed = false, pads = false;
+    if (t < 3.5) {                 // تلحس يدها
+      const lick = Math.max(0, Math.sin(t * 8));
+      tx = 216; ty = 208 - lick * 3; ta = -30;
+      tTilt = 9; tDrop = 6 + lick * 8;
+      tongue = lick * 9; closed = true; pads = true;
+    } else if (t < 7.5) {          // تمسح وجهها براسها
+      const p = (t - 3.5) % 1;
+      let k;
+      if (p < 0.65) {
+        k = p / 0.65;
+        tx = 264 - 44 * k; ty = 100 + 80 * k;
+      } else {
+        const r = (p - 0.65) / 0.35;
+        k = 1 - r;
+        tx = 220 + 44 * r + Math.sin(r * Math.PI) * 30; ty = 180 - 80 * r;
+      }
+      tTilt = 20 - 14 * k; tDrop = 14 - 10 * k;
+      ta = -25; closed = true;
+    }
+    x += (tx - x) * 0.18;
+    y += (ty - y) * 0.18;
+    angle += (ta - angle) * 0.15;
+    tilt += (tTilt - tilt) * 0.12;
+    drop += (tDrop - drop) * 0.15;
+    const move = `translate(0 ${drop}) rotate(${tilt} 200 195)`;
+    head.setAttribute('transform', move);
+    $('tongue').setAttribute('transform', move);
+    $('tongue').setAttribute('ry', tongue);
+    const d = `M248 250 Q ${(248 + x) / 2 + 32} ${(250 + y) / 2 + 12} ${x} ${y}`;
+    $('arm').setAttribute('d', d);
+    $('armEdge').setAttribute('d', d);
+    $('hand').setAttribute('transform', `translate(${x} ${y}) rotate(${angle})`);
+    $('pads').style.display = pads ? '' : 'none';
+    const resting = t >= 7.5 && Math.hypot(x - 240, y - 236) < 5;
+    body.classList.toggle('washing', !resting);
+    body.classList.toggle('closed', closed);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ===== فتح الهدية =====
+$('box').onclick = () => {
+  audio = audio || new AudioContext();
+  audio.resume();
+  if (step === 'closed') {
+    step = 'opening';
+    hint.style.display = 'none';
+    body.classList.add('shake');
+    setTimeout(() => body.classList.add('untie'), 1400);
+    setTimeout(() => body.classList.add('lid'), 2300);
+    setTimeout(() => body.classList.add('peek'), 3000);
+    setTimeout(() => {
+      step = 'peek';
+      hint.textContent = 'اضغطي على البسة 🐾';
+      hint.style.display = 'block';
+    }, 5400);
+  } else if (step === 'peek') {
+    step = 'out';
+    hint.style.display = 'none';
+    body.classList.add('out');
+    meow();
+    confetti();
+    $('again').style.display = 'block';
+    setTimeout(startWash, 1200);
+  }
+};
+
+$('again').onclick = () => location.reload();
+</script>
+</body>
+</html>
